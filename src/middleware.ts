@@ -45,5 +45,8 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/animals/admin:path*"],
+  matcher: [
+    "/animals/admin:path*",
+    "/animals/adminGanadosLive", // Ajusta a la ruta exacta que aparece en el navegador
+  ],
 };
