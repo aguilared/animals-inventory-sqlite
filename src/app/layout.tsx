@@ -3,6 +3,7 @@ import { Nunito } from "next/font/google";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 
+// @ts-ignore - Next.js handles CSS imports through its bundler.
 import "./globals.css";
 import { ThemeProvider } from "@mui/material/styles";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";

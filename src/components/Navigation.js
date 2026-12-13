@@ -15,6 +15,7 @@ const links = [
   { href: "/animalss/animalsCarnerosLives", label: "Carneros" },
   { href: "/animalss/ganados/histo", label: "Ganado Historia" },
   { href: "/animalss/animals/live", label: "AnimalsVivos" },
+  { href: "/animalss/animals/livemosaico", label: "AnimalsVivosMosaico" },
   { href: "/animalss/animals/histo", label: "AnimalsHistoria" },
 ].map((link) => {
   link.key = `nav-link-${link.href}-${link.label}`;
