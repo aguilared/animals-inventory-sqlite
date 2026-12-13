@@ -9,14 +9,14 @@ import toast from "react-hot-toast";
 
 const links = [
   { href: "/animalss/ganados/live", label: "Ganado Vivos" },
-  { href: "/animalss/animalsOwnersVacas", label: "Vacas" },
-  { href: "/animalss/animalsMautesLives", label: "Mautes" },
-  { href: "/animalss/animalsBestiasLives", label: "Bestias" },
-  { href: "/animalss/animalsCarnerosLives", label: "Carneros" },
-  { href: "/animalss/ganados/histo", label: "Ganado Historia" },
+  { href: "/animalss/ganados/histo", label: "G.Historia" },
+  { href: "/animalss/animalsOwnersVacas", label: "G.Vacas" },
+  { href: "/animalss/animalsMautesLives", label: "G.Mautes" },
   { href: "/animalss/animals/live", label: "AnimalsVivos" },
-  { href: "/animalss/animals/livemosaico", label: "AnimalsVivosMosaico" },
-  { href: "/animalss/animals/histo", label: "AnimalsHistoria" },
+  { href: "/animalss/animals/livemosaico", label: "A.enMosaico" },
+  { href: "/animalss/animals/histo", label: "A.Historia" },
+  { href: "/animalss/animalsBestiasLives", label: "A.Bestias" },
+  { href: "/animalss/animalsCarnerosLives", label: "A.Carneros" },
 ].map((link) => {
   link.key = `nav-link-${link.href}-${link.label}`;
   return link;
