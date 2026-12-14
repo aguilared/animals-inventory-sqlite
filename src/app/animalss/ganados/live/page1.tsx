@@ -237,7 +237,7 @@ const AnimalsCardQuery: NextPage = () => {
                   </Typography>
 
                   <Typography gutterBottom align="left">
-                    {animal.clase.description}: {animal.name}, Dueno:{" "}
+                    {animal.clase.description}: {animal.name}, Propietario:{" "}
                     {animal.owner.name}
                   </Typography>
 

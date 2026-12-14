@@ -155,7 +155,7 @@ const Animals = (): React.JSX.Element => {
                   <br />
                   {animal.clase.description}:<b> {animal.name}</b>
                   <br />
-                  Dueno:&nbsp;
+                  Propietario:&nbsp;
                   {animal.owner.name}
                   <br />
                   Nacimiento:&nbsp;

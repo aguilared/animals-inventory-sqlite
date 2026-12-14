@@ -71,7 +71,7 @@ const BitaEventCard = (props: any): JSX.Element => {
             Id: {id}, Nombre: {name}
           </Typography>{" "}
           <Typography variant="h6" component="h2">
-            Owners: {owner}
+            Propietario: {owner}
             {}
           </Typography>{" "}
           <Typography variant="h6" component="h2">

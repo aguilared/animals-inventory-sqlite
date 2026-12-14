@@ -11,7 +11,7 @@ export function useOwnerAnimals() {
   console.log("useOwnerAnimals", duenos);
   useEffect(
     function () {
-      let options = [{ value: 0, label: "Dueno.." }];
+      let options = [{ value: 0, label: "Propietario" }];
       getDuenos().then((dueno) => {
         console.log("duenoss", dueno);
         dueno.forEach((option: any) => {

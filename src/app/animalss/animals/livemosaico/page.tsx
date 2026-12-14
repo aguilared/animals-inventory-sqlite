@@ -150,11 +150,11 @@ const AnimalsCardQuery: NextPage = () => {
               render={({ field: { onChange, value, name, ref } }) => {
                 return (
                   <Select
-                    defaultValue={{ label: "Dueno", value: 0 }}
+                    defaultValue={{ label: "Propietario", value: 0 }}
                     options={duenos}
                     name={name}
                     styles={customStyles}
-                    placeholder="Select a owner"
+                    placeholder="Select a Propietario"
                     onChange={(val?) => {
                       console.log("Valuee Selected", val);
                       onChange(val!.value);
@@ -235,8 +235,10 @@ const AnimalsCardQuery: NextPage = () => {
                     </Typography>
 
                     <Typography gutterBottom align="left">
-                      {animal.clase.description}: {animal.name}, Dueno:{" "}
-                      {animal.owner.name}
+                      {animal.clase.description}: <b>{animal.name}</b>
+                    </Typography>
+                    <Typography gutterBottom align="left">
+                      Propietario: {animal.owner.name}
                     </Typography>
 
                     <Typography gutterBottom align="left">
@@ -271,7 +273,7 @@ const AnimalsCardQuery: NextPage = () => {
                         target={"_blank"}
                         rel="noreferrer"
                       >
-                        {" "}
+                        <br />
                         motherID:&nbsp; {animal.mother_id},{" "}
                       </a>{" "}
                     </Typography>

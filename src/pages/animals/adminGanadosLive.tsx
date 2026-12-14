@@ -383,7 +383,7 @@ const Animals = (): React.JSX.Element => {
             render={({ field: { onChange, value, name, ref } }) => {
               return (
                 <Select
-                  defaultValue={{ label: "Dueno", value: 0 }}
+                  defaultValue={{ label: "Propietario", value: 0 }}
                   options={ganados}
                   name={name}
                   styles={customStyles}
@@ -464,7 +464,7 @@ const Animals = (): React.JSX.Element => {
                     ID:&nbsp; {animal.id},{" "}
                   </a>{" "}
                   {animal.clase.id}&nbsp; {animal.clase.description}:&nbsp;
-                  <b> {animal.name}</b>, &nbsp; Dueno=
+                  <b> {animal.name}</b>, &nbsp; Propietario=
                   {animal.owner.name}. &nbsp; <br />
                   Nacimiento=
                   {convertDate(animal.birthdate)}, Live:
@@ -650,7 +650,7 @@ const Animals = (): React.JSX.Element => {
                   className="block uppercase tracking-wide text-xs font-bold mb-2"
                   htmlFor="owner_id"
                 >
-                  Dueno
+                  Propietario
                 </label>
                 <Controller
                   name="owner_id"

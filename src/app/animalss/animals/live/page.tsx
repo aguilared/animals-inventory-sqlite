@@ -150,7 +150,7 @@ const AnimalsCardQuery: NextPage = () => {
               render={({ field: { onChange, value, name, ref } }) => {
                 return (
                   <Select
-                    defaultValue={{ label: "Dueno", value: 0 }}
+                    defaultValue={{ label: "Propietario", value: 0 }}
                     options={duenos}
                     name={name}
                     styles={customStyles}
@@ -235,8 +235,8 @@ const AnimalsCardQuery: NextPage = () => {
                     </Typography>
 
                     <Typography gutterBottom align="left">
-                      {animal.clase.description}: {animal.name}, Dueno:{" "}
-                      {animal.owner.name}
+                      {animal.clase.description}: <b>{animal.name}</b>,
+                      Propietario: {animal.owner.name}
                     </Typography>
 
                     <Typography gutterBottom align="left">

@@ -11,7 +11,7 @@ export function useOwnersVacas() {
   console.log("useOwners", getOwners());
   useEffect(
     function () {
-      let options = [{ value: 0, label: "Seleccione.." }];
+      let options = [{ value: 0, label: "Seleccione Propietario" }];
       getOwners().then((owner) => {
         //console.log("ownerss", owner);
         owner.forEach((option: any) => {
@@ -31,7 +31,7 @@ export function useOwnersVacas() {
         setOwners(options);
       });
     },
-    [setOwners],
+    [setOwners]
   );
   return { owners };
 }
