@@ -421,7 +421,7 @@ const Animals = (): React.JSX.Element => {
           </svg>
         </button>
       </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-1 lg:grid-cols-1">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-1 lg:grid-cols-2">
         {data && data?.length > 0 ? (
           datafilter?.map((animal: any, index: number) => {
             const nroEnConsulta = index + 1;
@@ -430,7 +430,13 @@ const Animals = (): React.JSX.Element => {
                 className="flex rounded items-left bg-gray-100 mb-1 shadow"
                 key={animal.id}
               >
-                <div className="inline-block text-gray-700 text-left px-1 py-0 m-0">
+                <div
+                  style={{
+                    position: "relative",
+                    width: "100%",
+                    height: "240px",
+                  }}
+                >
                   <a
                     href={"/static/images/" + `${animal.id}` + ".jpg"}
                     target={"_blank"}
@@ -438,9 +444,10 @@ const Animals = (): React.JSX.Element => {
                   >
                     <Image
                       src={"/static/images/" + `${animal.id}` + ".jpg"}
-                      alt="my Image"
-                      width="212"
-                      height="188"
+                      fill
+                      alt={`Animal ${animal.id}`}
+                      style={{ objectFit: "cover" }}
+                      sizes="(max-width: 150px) 100vw, 33vw"
                     />
                   </a>
                 </div>

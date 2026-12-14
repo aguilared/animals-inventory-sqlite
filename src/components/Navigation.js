@@ -12,6 +12,7 @@ const links = [
   { href: "/animalss/ganados/histo", label: "G.Historia" },
   { href: "/animalss/animalsOwnersVacas", label: "G.Vacas" },
   { href: "/animalss/animalsMautesLives", label: "G.Mautes" },
+  { href: "/animalss/animalsMautesLivesMosaico", label: "G.MautesMosaico" },
   { href: "/animalss/animals/live", label: "AnimalsVivos" },
   { href: "/animalss/animals/livemosaico", label: "A.enMosaico" },
   { href: "/animalss/animals/histo", label: "A.Historia" },
