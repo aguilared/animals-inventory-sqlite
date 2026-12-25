@@ -193,6 +193,7 @@ const Animals = (): React.JSX.Element => {
     clase_id: 1,
     hierro: "Si",
     info: "Hierro ... y .. Color ..., Cachos. ...",
+    live: true,
     mother: "",
     mother_id: 0,
     name: "",
@@ -226,6 +227,7 @@ const Animals = (): React.JSX.Element => {
       clase_id: Number(animalAdd.clase_id),
       hierro: animalAdd.hierro,
       info: animalAdd.info,
+      live: animalAdd.live,
       mother: animalAdd.mother,
       mother_id: animalAdd.mother_id,
       name: animalAdd.name,
@@ -456,7 +458,9 @@ const Animals = (): React.JSX.Element => {
                   <span>#{nroEnConsulta} -</span>
                   <a
                     className="bg-blue-200 rounded underline hover:underline hover:underline-offset-4"
-                    href={`/animals/${encodeURIComponent(animal.id)}`}
+                    href={`/animalss/animals/4?id=${encodeURIComponent(
+                      animal.id
+                    )}`}
                     target={"_blank"}
                     rel="noreferrer"
                   >

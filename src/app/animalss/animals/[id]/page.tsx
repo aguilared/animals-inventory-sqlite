@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, JSX } from "react";
 
-import dayjs from "dayjs";
+import { useSearchParams } from "next/navigation";
 import Card from "@mui/material/Card";
 
 import CardContent from "@mui/material/CardContent";
@@ -11,21 +11,14 @@ import Image from "next/image";
 
 import getAnimalId from "@/services/getAnimalId";
 
-import { useSearchParams } from "next/navigation";
-
-const convertDate1 = (date: any) => {
-  const d = dayjs(date).format("D-M-YY h:mm");
-  return d;
-};
-
 export default function App() {
   return <BitaEventCard />;
 }
 
 const BitaEventCard = (props: any): JSX.Element => {
   const params = useSearchParams();
-
-  const [id, setId] = useState<number | null>(Number(params?.get("id")));
+  const ID = Number(params?.get("id"));
+  const [id, setId] = useState("");
   const [name, setName] = useState("");
   const [birthdate, setBirthdate] = useState("");
   const [owner, setOwner] = useState("");
@@ -35,11 +28,19 @@ const BitaEventCard = (props: any): JSX.Element => {
   const [hierro, setHierro] = useState("");
   const [live, setLive] = useState("");
   const [info, setInfo] = useState("");
+  const FALLBACK_IMAGE = "/static/images/noimage.jpg"; //noimage.jpg
+  const [image, setImage] = useState(FALLBACK_IMAGE); //initial image
+  const [image1, setImage1] = useState(FALLBACK_IMAGE);
+  const [image2, setImage2] = useState(FALLBACK_IMAGE);
+  const [isOptimized, setIsOptimized] = useState(true);
+  const [isOptimized1, setIsOptimized1] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading1, setIsLoading1] = useState(true);
 
-  const getBitacoraNew = useCallback(async () => {
-    await getAnimalId(id).then((resp) => {
-      console.log("AnimalID", resp);
-      //setId(resp.id);
+  const getAnimal = useCallback(async () => {
+    await getAnimalId(ID).then((resp) => {
+      //console.log("AnimalID", ID, resp);
+      setId(resp.id);
       setName(resp.name);
       setBirthdate(resp.birthdate);
       setOwner(resp.owner.name);
@@ -49,14 +50,15 @@ const BitaEventCard = (props: any): JSX.Element => {
       setHierro(resp.hierro);
       setLive(resp.live);
       setInfo(resp.info);
+      setImage(`/static/images/${resp.id}.jpg`); //carga el src source de la imagen principal
+      setImage1(`/static/images/${resp.id}_1.jpg`);
+      setImage2(`/static/images/${resp.id}_2.jpg`);
     });
-  }, [id]);
+  }, [ID]);
 
   useEffect(() => {
-    if (params) {
-      getBitacoraNew();
-    }
-  }, [params, getBitacoraNew]);
+    getAnimal();
+  }, [getAnimal]);
 
   return (
     <div className="flex justify-center">
@@ -94,6 +96,7 @@ const BitaEventCard = (props: any): JSX.Element => {
           <Typography variant="h6" component="h2">
             Madre: {mother},{" "}
             <a
+              className="bg-blue-200 rounded underline hover:underline hover:underline-offset-4"
               href={`/animals/${encodeURIComponent(motherid)}`}
               target={"_blank"}
               rel="noreferrer"
@@ -107,16 +110,13 @@ const BitaEventCard = (props: any): JSX.Element => {
           </Typography>
         </CardContent>
         <div className="container max-w-4xl m-auto px-4 mt-0">
-          <a
-            href={"/static/images/" + `${id}` + ".jpg"}
-            target={"_blank"}
-            rel="noreferrer"
-          >
+          <a href={image} target={"_blank"} rel="noreferrer">
             <Image
-              src={"/static/images/" + `${id}` + ".jpg"}
-              alt={`${id}` + ".jpg"}
-              width={1920 / 2}
-              height={1280 / 2}
+              src={image}
+              alt={`${ID}` + ".jpg"}
+              width={(1920 / 2) * 0.75} // Reducción del 25%
+              height={(1280 / 2) * 0.75} // Reducción del 25%
+              placeholder="empty"
               style={{
                 objectFit: "cover", // cover, contain, none
               }}
@@ -124,26 +124,43 @@ const BitaEventCard = (props: any): JSX.Element => {
           </a>
         </div>
         <div className="container max-w-4xl m-auto px-4 mt-20">
-          <a
-            href={"/static/images/" + `${id}` + ".jpg"}
-            target={"_blank"}
-            rel="noreferrer"
-          >
+          <a href={image1} target={"_blank"} rel="noreferrer">
             <Image
-              src={"/static/images/" + `${id}` + "_1.jpg"}
-              alt="Image"
-              width={1920 / 2}
-              height={1280 / 2}
+              src={isOptimized1 ? image1 : FALLBACK_IMAGE}
+              alt="Image1"
+              width={(1920 / 2) * 0.75} // Reducción del 25%
+              height={(1280 / 2) * 0.75} // Reducción del 25%
+              unoptimized={!isOptimized1}
+              placeholder="empty"
+              onError={() => {
+                setIsOptimized1(false);
+              }}
+              onLoad={() => {
+                setIsLoading1(false);
+              }}
+              style={{
+                objectFit: "cover", // cover, contain, none
+              }}
             />
           </a>
         </div>
         <div className="container max-w-4xl m-auto px-4 mt-20">
-          <Image
-            src={"/static/images/" + `${id}` + "_2.jpg"}
-            alt="Image"
-            width={1920 / 2}
-            height={1280 / 2}
-          />
+          <a href={image2} target={"_blank"} rel="noreferrer">
+            <Image
+              src={isOptimized ? image2 : FALLBACK_IMAGE}
+              alt="Image2"
+              width={(1920 / 2) * 0.75} // Reducción del 25%
+              height={(1280 / 2) * 0.75} // Reducción del 25%
+              unoptimized={!isOptimized}
+              placeholder="empty"
+              onError={() => {
+                setIsOptimized(false);
+              }}
+              onLoad={() => {
+                setIsLoading(false);
+              }}
+            />
+          </a>
         </div>
       </Card>
     </div>
