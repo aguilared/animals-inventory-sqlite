@@ -501,14 +501,7 @@ const Animals = (): React.JSX.Element => {
                   Info= {animal.info} &nbsp;
                   <br />
                 </div>
-                <td className="border px-2 py-2  text-gray-500 dark:text-white">
-                  <Link
-                    href={`/animalss/animals/1?id=${encodeURIComponent(
-                      animal.id
-                    )}`}
-                    passHref
-                  ></Link>
-                </td>
+
                 <div className="inline-block text-gray-700 text-right px-1 py-1 m-0">
                   <button
                     onClick={() => seleccionarAnimalE(animal, "Edit")}
