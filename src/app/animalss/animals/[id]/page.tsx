@@ -60,24 +60,82 @@ const BitaEventCard = (props: any): JSX.Element => {
     getAnimal();
   }, [getAnimal]);
 
+  const [fechaConsulta, setFechaConsulta] = useState("");
+  useEffect(() => {
+    const formatted = new Date().toLocaleDateString("es-VE", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    setFechaConsulta(formatted);
+  }, []);
+
+  function convertDate(birthdate: string): import("react").ReactNode {
+    if (!birthdate) return "—";
+
+    // Keep YYYY-MM-DD values on the intended calendar day (without UTC shifts).
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthdate);
+    const date = dateOnly
+      ? new Date(
+          Number(dateOnly[1]),
+          Number(dateOnly[2]) - 1,
+          Number(dateOnly[3])
+        )
+      : new Date(birthdate);
+
+    if (Number.isNaN(date.getTime())) return birthdate;
+
+    return new Intl.DateTimeFormat("es", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(date);
+  }
+
   return (
     <div className="flex justify-center">
       <Card sx={{ maxWidth: 745, bgcolor: "neutral.900" }} color="neutral">
         <CardContent sx={{ flex: "1 0 auto" }}>
-          <div>
-            <h3 className="text-2xl tahoma font-extrabold tracking-widest text-gray-500">
-              {clase}: {name}
-            </h3>
+          <div className="flex items-center justify-between gap-4 pb-3 border-b border-slate-200">
+            {/* Logo (Izquierda) */}
+            <Image
+              src="/static/images/logo200.jpg"
+              width={70}
+              height={70}
+              alt="Gonzalera Ranch Logo"
+              style={{ objectFit: "cover" }}
+              className="rounded-lg shadow-sm shrink-0"
+            />
+
+            {/* Clase, Nombre e ID (Centro, una sola línea) */}
+            <div className="flex-1 flex items-center justify-center gap-2.5 flex-wrap">
+              <span className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-slate-500">
+                {clase}
+              </span>
+              <span className="text-slate-300">•</span>
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">
+                {name}
+              </h2>
+              <span className="px-2.5 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 rounded-full">
+                ID #{id}
+              </span>
+            </div>
+
+            {/* Fecha de consulta (Derecha) */}
+            <div className="hidden sm:flex flex-col items-end shrink-0 text-right min-w-[105px]">
+              <span className="text-xs font-medium text-slate-600 whitespace-nowrap">
+                {fechaConsulta || "—"}
+              </span>
+            </div>
           </div>
-          <Typography variant="h6" component="h2">
-            Id: {id}, Nombre: {name}
-          </Typography>{" "}
           <Typography variant="h6" component="h2">
             Propietario: {owner}
             {}
           </Typography>{" "}
           <Typography variant="h6" component="h2">
-            Nacimiento: {birthdate}, Live?:
+            Nacimiento: {convertDate(birthdate)}, Live?:
             {live! ? (
               <input
                 type="checkbox"
@@ -91,10 +149,7 @@ const BitaEventCard = (props: any): JSX.Element => {
             )}{" "}
           </Typography>
           <Typography variant="h6" component="h2">
-            Tipo animal: <b>{clase}</b>
-          </Typography>
-          <Typography variant="h6" component="h2">
-            Madre: {mother},{" "}
+            Madre: {mother},
             <a
               className="bg-blue-200 rounded underline hover:underline hover:underline-offset-4"
               href={`/animals/${encodeURIComponent(motherid)}`}
@@ -102,7 +157,7 @@ const BitaEventCard = (props: any): JSX.Element => {
               rel="noreferrer"
             >
               {" "}
-              motherID:&nbsp; {motherid},{" "}
+              #:&nbsp; {motherid},{" "}
             </a>{" "}
           </Typography>
           <Typography gutterBottom variant="h6" component="h2">
