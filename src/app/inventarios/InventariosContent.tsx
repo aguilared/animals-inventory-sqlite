@@ -192,15 +192,39 @@ export default function InventariosContent() {
       cabezas: 0,
       cortes: items.length,
       vacas: 0,
+      novillas: 0,
       mautas: 0,
+      mautes: 0,
+      becerros: 0,
+      becerras: 0,
+      toros: 0,
     };
+
     for (const r of items) {
       base.cabezas += Number(r.total) || 0;
       base.vacas += Number(r.vacas) || 0;
+      base.novillas += Number(r.novillas) || 0;
       base.mautas += Number(r.mautas) || 0;
+      base.mautes += Number(r.mautes) || 0;
+      base.becerros += Number(r.becerros) || 0;
+      base.becerras += Number(r.becerras) || 0;
+      base.toros += Number(r.toros ?? r.toros) || 0;
     }
+
     return base;
   }, [items]);
+
+  const TARJETAS_RESUMEN = [
+    { label: "Total cabezas", value: resumen.cabezas },
+    { label: "Registros", value: resumen.cortes },
+    { label: "Vacas", value: resumen.vacas },
+    { label: "Novillas", value: resumen.novillas },
+    { label: "Mautas", value: resumen.mautas },
+    { label: "Mautes", value: resumen.mautes },
+    { label: "Becerros", value: resumen.becerros },
+    { label: "Becerras", value: resumen.becerras },
+    { label: "Toros", value: resumen.toros },
+  ];
 
   const saveMutation = useMutation<
     InventarioRecord | null,
@@ -358,35 +382,22 @@ export default function InventariosContent() {
             </button>
           </div>
         </div>
-
         {/* Tarjetas de resumen */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
-            <span className="text-xs text-zinc-400">Total cabezas</span>
-            <p className="mt-1 text-2xl font-bold tabular-nums">
-              {resumen.cabezas}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
-            <span className="text-xs text-zinc-400">Registros</span>
-            <p className="mt-1 text-2xl font-bold tabular-nums">
-              {resumen.cortes}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
-            <span className="text-xs text-zinc-400">Vacas</span>
-            <p className="mt-1 text-2xl font-bold tabular-nums">
-              {resumen.vacas}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
-            <span className="text-xs text-zinc-400">Mautas</span>
-            <p className="mt-1 text-2xl font-bold tabular-nums">
-              {resumen.mautas}
-            </p>
-          </div>
+        <div className="flex items-stretch gap-2 overflow-x-auto pb-1">
+          {TARJETAS_RESUMEN.map((card) => (
+            <div
+              key={card.label}
+              className="flex-1 min-w-[102px] rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 py-2.5 shrink-0 sm:shrink"
+            >
+              <span className="block truncate text-[11px] text-zinc-400">
+                {card.label}
+              </span>
+              <p className="mt-0.5 text-lg font-bold tabular-nums">
+                {card.value}
+              </p>
+            </div>
+          ))}
         </div>
-
         {/* Tabla */}
         <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900/60">
           <table className="w-full text-sm text-left">
@@ -400,7 +411,7 @@ export default function InventariosContent() {
                 <th className="px-3 py-3 text-right">Mautes</th>
                 <th className="px-3 py-3 text-right">Becerros</th>
                 <th className="px-3 py-3 text-right">Becerras</th>
-                <th className="px-3 py-3 text-right">toros</th>
+                <th className="px-3 py-3 text-right">Toros</th>
                 <th className="px-3.5 py-3 text-right">Total</th>
                 <th className="px-3.5 py-3 text-center">Acción</th>
               </tr>
