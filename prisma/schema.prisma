@@ -18,6 +18,7 @@ model User {
   Post      Post[]
   animal    Animal[]
   bitacora  Bitacora[]
+  inventario  Inventario[]
 
   @@map("users")
 }
@@ -112,4 +113,22 @@ model Post {
   published Boolean @default(false)
   authorId  Int?
   users     User?   @relation(fields: [authorId], references: [id])
+}
+
+model Inventario {
+  id         Int      @id @default(autoincrement())
+  fecha      DateTime?
+  id_propietario   Int?
+  vacas   Int?
+  novillas   Int?
+  mautas   Int?
+  mautes   Int?
+  becerros   Int?
+  becerras   Int?
+  toros   Int?
+  total   Int?
+  owner      User?    @relation(fields: [id_propietario], references: [id])
+  created_at DateTime @default(now()) @map("created_at")
+  updated_at DateTime @updatedAt @map("updated_at")
+  @@map("inventarios")
 }
