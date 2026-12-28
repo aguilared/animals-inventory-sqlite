@@ -96,6 +96,43 @@ const style = {
   },
 };
 
+const darkSelectStyles = {
+  control: (base: any, state: any) => ({
+    ...base,
+    backgroundColor: "#18181b",
+    borderColor: state.isFocused ? "#71717a" : "#27272a",
+    borderRadius: "0.75rem",
+    minHeight: "38px",
+    boxShadow: "none",
+    "&:hover": { borderColor: "#52525b" },
+  }),
+  singleValue: (base: any) => ({
+    ...base,
+    color: "#f4f4f5",
+    fontSize: "0.875rem",
+  }),
+  placeholder: (base: any) => ({
+    ...base,
+    color: "#71717a",
+    fontSize: "0.875rem",
+  }),
+  input: (base: any) => ({ ...base, color: "#f4f4f5", fontSize: "0.875rem" }),
+  menu: (base: any) => ({
+    ...base,
+    backgroundColor: "#18181b",
+    border: "1px solid #27272a",
+    borderRadius: "0.75rem",
+  }),
+  menuPortal: (base: any) => ({ ...base, zIndex: 1500 }),
+  option: (base: any, state: any) => ({
+    ...base,
+    backgroundColor: state.isFocused ? "#27272a" : "transparent",
+    color: "#f4f4f5",
+    fontSize: "0.875rem",
+    cursor: "pointer",
+  }),
+};
+
 const Animals = (): React.JSX.Element => {
   const router = useRouter();
 
@@ -467,7 +504,7 @@ const Animals = (): React.JSX.Element => {
                     {" "}
                     ID:&nbsp; {animal.id},{" "}
                   </a>{" "}
-                  {animal.clase.id}&nbsp; {animal.clase.description}:&nbsp;
+                  {animal.clase.description}:&nbsp;
                   <b> {animal.name}</b>, &nbsp; Propietario=
                   {animal.owner.name}. &nbsp; <br />
                   Nacimiento=
@@ -563,45 +600,66 @@ const Animals = (): React.JSX.Element => {
       </div>
 
       <Modal
-        sx={{ overflowY: "scroll" }}
-        disableScrollLock={false}
         open={modalCreate}
         onClose={modalCreateClose}
+        disableScrollLock={false}
         aria-labelledby="modal-modal-title"
         aria-describedby="modal-modal-description"
       >
-        <Box sx={{ ...style, width: 400 }}>
-          <Typography id="modal-modal-title">
-            Add Animal{" "}
+        <Box
+          sx={{
+            ...style,
+            width: "min(740px, 94vw)",
+            maxHeight: "90vh",
+            overflowY: "auto",
+            bgcolor: "#09090b",
+            color: "#f4f4f5",
+            border: "1px solid #27272a",
+            borderRadius: "16px",
+            p: { xs: 2, sm: 3 },
+          }}
+        >
+          {/* Encabezado */}
+          <div className="flex items-center justify-between border-b border-zinc-800 pb-3 mb-4">
+            <div>
+              <h2
+                id="modal-modal-title"
+                className="text-lg font-semibold text-zinc-100"
+              >
+                Agregar animal
+              </h2>
+              <p id="modal-modal-description" className="text-xs text-zinc-400">
+                Registro de ficha y genealogía
+              </p>
+            </div>
             <button
-              className="
-                    p-1
-                    border-0 
-                    hover:opacity-70
-                    transition
-                    absolute
-                    right-9"
+              type="button"
               onClick={() => modalCreateClose()}
+              className="rounded-lg border border-zinc-800 bg-zinc-900 p-2 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition"
+              aria-label="Cerrar modal"
             >
               <IoMdClose size={18} />
             </button>
-          </Typography>
-          <Typography id="modal-modal-description" sx={{ mt: 2 }}>
-            <form
-              name="create"
-              className="w-full max-w-lg  bg-gray-600 shadow-md rounded"
-            >
-              <div className="md:w-11/12 px-3 mb-6 md:mb-0">
+          </div>
+
+          <form
+            name="create"
+            onSubmit={handleSubmit(onSubmit)}
+            className="space-y-4"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {/* Nombre */}
+              <div>
                 <label
-                  className="block uppercase tracking-wide text-grey-darker text-xs font-bold mb-2"
-                  htmlFor="Name"
+                  htmlFor="name"
+                  className="block text-xs font-medium text-zinc-400 mb-1"
                 >
                   Nombre
                 </label>
                 <input
-                  className="appearance-none block w-full border text-gray-600 rounded py-3 px-2"
+                  id="name"
                   type="text"
-                  placeholder="Name"
+                  placeholder="Nombre del animal"
                   defaultValue={animalAdd.name}
                   {...register("name", {
                     required: "Required",
@@ -609,24 +667,27 @@ const Animals = (): React.JSX.Element => {
                     maxLength: 41,
                   })}
                   onChange={(e) => handleOnChange("name", e.target.value)}
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
                 />
                 {errors.name && (
-                  <span className="text-xs text-red-700">
+                  <span className="mt-1 block text-xs text-rose-400">
                     {errors.name.message}
                   </span>
                 )}
               </div>
-              <div className="md:w-11/12 px-3 mb-6 md:mb-0">
+
+              {/* Nacimiento */}
+              <div>
                 <label
-                  className="block uppercase tracking-wide text-xs font-bold mb-2"
                   htmlFor="birthdate"
+                  className="block text-xs font-medium text-zinc-400 mb-1"
                 >
                   Nacimiento
                 </label>
                 <input
-                  className="appearance-none block w-full border text-gray-600 rounded py-3 px-2"
+                  id="birthdate"
                   type="text"
-                  placeholder="Date Event"
+                  placeholder="YYYY/MM/DD HH:mm"
                   defaultValue={animalAdd.birthdate}
                   {...register("birthdate", {
                     required: "Required",
@@ -634,18 +695,20 @@ const Animals = (): React.JSX.Element => {
                     maxLength: 41,
                   })}
                   onChange={(e) => handleOnChange("birthdate", e.target.value)}
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none tabular-nums"
                 />
                 {errors.birthdate && (
-                  <span className="text-xs text-red-700">
+                  <span className="mt-1 block text-xs text-rose-400">
                     {errors.birthdate.message}
                   </span>
                 )}
               </div>
 
-              <div className="md:w-11/12 px-3 mb-6 md:mb-0">
+              {/* Propietario */}
+              <div>
                 <label
-                  className="block uppercase tracking-wide text-xs font-bold mb-2"
                   htmlFor="owner_id"
+                  className="block text-xs font-medium text-zinc-400 mb-1"
                 >
                   Propietario
                 </label>
@@ -653,65 +716,75 @@ const Animals = (): React.JSX.Element => {
                   name="owner_id"
                   control={control}
                   rules={{ required: true }}
-                  render={({ field: { onChange, value, name, ref } }) => {
-                    return (
-                      <Select
-                        defaultValue={{ label: "SeleccioneOwner", value: 0 }}
-                        options={owners}
-                        value={owners.find((c) => c.value === value)}
-                        name={name}
-                        onChange={(val) => {
-                          onChange(val!.value);
-                          handleOnChange("owner_id", val!.value);
-                        }}
-                      />
-                    );
-                  }}
+                  render={({ field: { onChange, value, name } }) => (
+                    <Select
+                      inputId="owner_id"
+                      name={name}
+                      options={owners}
+                      placeholder="Seleccione propietario"
+                      value={owners.find((c) => c.value === value) ?? null}
+                      onChange={(val) => {
+                        const nextVal = val?.value ?? 0;
+                        onChange(nextVal);
+                        handleOnChange("owner_id", nextVal);
+                      }}
+                      menuPortalTarget={
+                        typeof document !== "undefined" ? document.body : null
+                      }
+                      styles={darkSelectStyles}
+                    />
+                  )}
                 />
                 {errors.owner_id && (
-                  <span className="text-xs text-red-700">
-                    {errors.owner_id.message}
+                  <span className="mt-1 block text-xs text-rose-400">
+                    {errors.owner_id.message || "Requerido"}
                   </span>
                 )}
               </div>
 
-              <div className="md:w-11/12 px-3 mb-6 md:mb-0">
+              {/* Clase Animal */}
+              <div>
                 <label
-                  className="block uppercase tracking-wide text-xs font-bold mb-2"
                   htmlFor="clase_id"
+                  className="block text-xs font-medium text-zinc-400 mb-1"
                 >
-                  Clase Animal
+                  Clase animal
                 </label>
                 <Controller
                   name="clase_id"
                   control={control}
                   rules={{ required: true }}
-                  render={({ field: { onChange, value, name, ref } }) => {
-                    return (
-                      <Select
-                        defaultValue={{ label: "SeleccioneClases", value: 0 }}
-                        options={clases}
-                        value={clases.find((c) => c.value === value)}
-                        name={name}
-                        onChange={(val) => {
-                          onChange(val!.value);
-                          handleOnChange("clase_id", val!.value);
-                        }}
-                      />
-                    );
-                  }}
+                  render={({ field: { onChange, value, name } }) => (
+                    <Select
+                      inputId="clase_id"
+                      name={name}
+                      options={clases}
+                      placeholder="Seleccione clase"
+                      value={clases.find((c) => c.value === value) ?? null}
+                      onChange={(val) => {
+                        const nextVal = val?.value ?? 0;
+                        onChange(nextVal);
+                        handleOnChange("clase_id", nextVal);
+                      }}
+                      menuPortalTarget={
+                        typeof document !== "undefined" ? document.body : null
+                      }
+                      styles={darkSelectStyles}
+                    />
+                  )}
                 />
                 {errors.clase_id && (
-                  <span className="text-xs text-red-700">
-                    {errors.clase_id.message}
+                  <span className="mt-1 block text-xs text-rose-400">
+                    {errors.clase_id.message || "Requerido"}
                   </span>
                 )}
               </div>
 
-              <div className="md:w-11/12 px-3 mb-6 md:mb-0">
+              {/* Madre (ID) */}
+              <div>
                 <label
-                  className="block uppercase tracking-wide text-xs font-bold mb-2"
                   htmlFor="mother_id"
+                  className="block text-xs font-medium text-zinc-400 mb-1"
                 >
                   Madre
                 </label>
@@ -719,39 +792,44 @@ const Animals = (): React.JSX.Element => {
                   name="mother_id"
                   control={control}
                   rules={{ required: true }}
-                  render={({ field: { onChange, value, name, ref } }) => {
-                    return (
-                      <Select
-                        defaultValue={{ label: "SeleccioneVacas", value: 0 }}
-                        options={vacas}
-                        value={vacas.find((c) => c.value === value)}
-                        name={name}
-                        onChange={(val) => {
-                          onChange(val!.value);
-                          handleOnChange("mother_id", val!.value);
-                        }}
-                      />
-                    );
-                  }}
+                  render={({ field: { onChange, value, name } }) => (
+                    <Select
+                      inputId="mother_id"
+                      name={name}
+                      options={vacas}
+                      placeholder="Seleccione vaca"
+                      value={vacas.find((c) => c.value === value) ?? null}
+                      onChange={(val) => {
+                        const nextVal = val?.value ?? 0;
+                        onChange(nextVal);
+                        handleOnChange("mother_id", nextVal);
+                      }}
+                      menuPortalTarget={
+                        typeof document !== "undefined" ? document.body : null
+                      }
+                      styles={darkSelectStyles}
+                    />
+                  )}
                 />
                 {errors.mother_id && (
-                  <span className="text-xs text-red-700">
-                    {errors.mother_id.message}
+                  <span className="mt-1 block text-xs text-rose-400">
+                    {errors.mother_id.message || "Requerido"}
                   </span>
                 )}
               </div>
 
-              <div className="md:w-11/12 px-3 mb-6 md:mb-0">
+              {/* Nombre Madre */}
+              <div>
                 <label
-                  className="block uppercase tracking-wide text-xs font-bold mb-2"
                   htmlFor="mother"
+                  className="block text-xs font-medium text-zinc-400 mb-1"
                 >
-                  Nombre Madre
+                  Nombre madre
                 </label>
                 <input
-                  className="appearance-none block w-full border text-gray-600 rounded py-3 px-2"
+                  id="mother"
                   type="text"
-                  placeholder="Madre"
+                  placeholder="Nombre de la madre"
                   defaultValue={animalAdd.mother}
                   {...register("mother", {
                     required: "Required",
@@ -759,101 +837,105 @@ const Animals = (): React.JSX.Element => {
                     maxLength: 41,
                   })}
                   onChange={(e) => handleOnChange("mother", e.target.value)}
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
                 />
                 {errors.mother && (
-                  <span className="text-xs text-red-700">
+                  <span className="mt-1 block text-xs text-rose-400">
                     {errors.mother.message}
                   </span>
                 )}
               </div>
-              <div className="md:w-11/12 px-3 py-3mb-6 md:mb-0">
+
+              {/* Hierro */}
+              <div>
                 <label
-                  className="block uppercase tracking-wide text-xs font-bold mb-2 py-1"
                   htmlFor="hierro"
+                  className="block text-xs font-medium text-zinc-400 mb-1"
                 >
                   Hierro
                 </label>
                 <input
-                  className="appearance-none block w-full border text-gray-600 rounded py-2 px-2 p-1 h-4"
-                  placeholder="hierro"
+                  id="hierro"
+                  type="text"
+                  placeholder="Ej. Si / Marca"
                   defaultValue={animalAdd.hierro}
-                  {...register("hierro", {
-                    required: true,
-                  })}
+                  {...register("hierro", { required: true })}
                   onChange={(e) => handleOnChange("hierro", e.target.value)}
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
                 />
                 {errors.hierro && (
-                  <span className="text-xs text-red-700">
-                    {errors.hierro.message}
+                  <span className="mt-1 block text-xs text-rose-400">
+                    {errors.hierro.message || "Requerido"}
                   </span>
                 )}
               </div>
 
-              <div className="md:w-11/12 px-3 mb-6 md:mb-0">
+              {/* Tipo parto */}
+              <div>
                 <label
-                  className="block uppercase tracking-wide text-grey-darker text-xs font-bold mb-2"
                   htmlFor="tipopart"
+                  className="block text-xs font-medium text-zinc-400 mb-1"
                 >
                   Tipo parto
                 </label>
                 <input
-                  className="appearance-none block w-full border text-gray-600 rounded py-3 px-4"
-                  placeholder="tipopart"
+                  id="tipopart"
+                  type="text"
+                  placeholder="Ej. Normal"
                   defaultValue={animalAdd.tipopart}
-                  {...register("tipopart", {
-                    required: true,
-                  })}
+                  {...register("tipopart", { required: true })}
                   onChange={(e) => handleOnChange("tipopart", e.target.value)}
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
                 />
                 {errors.tipopart && (
-                  <span className="text-xs text-red-700">
-                    {errors.tipopart.message}
+                  <span className="mt-1 block text-xs text-rose-400">
+                    {errors.tipopart.message || "Requerido"}
                   </span>
                 )}
               </div>
-              <div className="md:w-11/12 px-3 mb-6 md:mb-0">
-                <label
-                  className="block uppercase tracking-wide text-gray-600 text-xs font-bold mb-2"
-                  htmlFor="info"
-                >
-                  Infos
-                </label>
-                <textarea
-                  cols={100}
-                  rows={6}
-                  className="appearance-none block w-full border text-gray-600 rounded py-3 px-4"
-                  placeholder="info"
-                  defaultValue={animalAdd.info}
-                  {...register("info", {
-                    required: true,
-                  })}
-                  onChange={(e) => handleOnChange("info", e.target.value)}
-                />
-                {errors.info && (
-                  <span className="text-xs text-red-700">
-                    {errors.info.message}
-                  </span>
-                )}
-              </div>
+            </div>
 
-              <br></br>
-            </form>{" "}
-            <br></br>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <button
-                className="bg-gray-500 hover:bg-gray-400 text-white font-bold py-2 px-4 border-b-4 border-gray-700 hover:border-gray-500 rounded"
-                onClick={() => modalCreateClose()}
+            {/* Info */}
+            <div>
+              <label
+                htmlFor="info"
+                className="block text-xs font-medium text-zinc-400 mb-1"
               >
-                Cancel
+                Notas / Info
+              </label>
+              <textarea
+                id="info"
+                rows={3}
+                placeholder="Hierro, color, cachos, observaciones..."
+                defaultValue={animalAdd.info}
+                {...register("info", { required: true })}
+                onChange={(e) => handleOnChange("info", e.target.value)}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none resize-y"
+              />
+              {errors.info && (
+                <span className="mt-1 block text-xs text-rose-400">
+                  {errors.info.message || "Requerido"}
+                </span>
+              )}
+            </div>
+
+            {/* Acciones */}
+            <div className="flex items-center justify-end gap-2.5 border-t border-zinc-800 pt-4">
+              <button
+                type="button"
+                onClick={() => modalCreateClose()}
+                className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-200 hover:bg-zinc-800 transition"
+              >
+                Cancelar
               </button>
               <button
-                className="bg-green-500 hover:bg-green-400 text-white font-bold py-2 px-4 border-b-4 border-green-700 hover:border-green-500 rounded"
-                onClick={handleSubmit(onSubmit)}
+                type="submit"
+                className="rounded-xl bg-zinc-100 px-5 py-2 text-sm font-semibold text-zinc-950 hover:bg-white transition"
               >
                 Guardar
               </button>
             </div>
-          </Typography>
+          </form>
         </Box>
       </Modal>
       <Modal
@@ -864,7 +946,19 @@ const Animals = (): React.JSX.Element => {
         aria-labelledby="modal-modal-title"
         aria-describedby="modal-modal-description"
       >
-        <Box sx={{ ...style, width: 400 }}>
+        <Box
+          sx={{
+            ...style,
+            width: "min(740px, 94vw)",
+            maxHeight: "90vh",
+            overflowY: "auto",
+            bgcolor: "#09090b",
+            color: "#f4f4f5",
+            border: "1px solid #27272a",
+            borderRadius: "16px",
+            p: { xs: 2, sm: 3 },
+          }}
+        >
           <Typography
             id="modal-modal-title"
             variant="h6"
