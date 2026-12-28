@@ -860,7 +860,20 @@ const Animals = (): React.JSX.Element => {
         aria-labelledby="modal-modal-title"
         aria-describedby="modal-modal-description"
       >
-        <Box sx={{ ...style, width: 400 }}>
+        <Box
+          sx={{
+            ...style,
+            width: "min(740px, 94vw)",
+            maxHeight: "90vh",
+            overflowY: "auto",
+            bgcolor: "#09090b",
+            color: "#f4f4f5",
+            border: "1px solid #27272a",
+            borderRadius: "16px",
+            p: { xs: 2, sm: 3 },
+          }}
+        >
+          {" "}
           <Typography
             id="modal-modal-title"
             variant="h6"
