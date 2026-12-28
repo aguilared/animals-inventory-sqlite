@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import Select from "react-select";
 
@@ -18,6 +18,25 @@ type Inputs = {
   updated_at: string;
 };
 
+const DEFAULT_TIME = "12:00";
+
+function toDateInputValue(value?: string | null): string {
+  if (!value) return "";
+  const datePart = value.trim().split(/[T\s]/)[0];
+  return datePart.replaceAll("/", "-");
+}
+
+function toStoredBirthdate(
+  dateInputValue: string,
+  existingValue?: string | null
+): string {
+  if (!dateInputValue) return "";
+  const normalizedDate = dateInputValue.replaceAll("/", "-");
+  const existingTime = existingValue?.match(/(\d{2}:\d{2})/)?.[1];
+  const timeToUse = existingTime || DEFAULT_TIME;
+  return `${normalizedDate.replaceAll("-", "/")} ${timeToUse}`;
+}
+
 const AnimalEdit = (props: any): React.JSX.Element => {
   const {
     animalSeleccionada2,
@@ -29,17 +48,55 @@ const AnimalEdit = (props: any): React.JSX.Element => {
     onClose,
   } = props;
 
-  const [isLive, setIsLive] = useState(animalSeleccionada2.live);
+  const [isLive, setIsLive] = useState(Boolean(animalSeleccionada2.live));
 
   const {
     register: registerEditField,
     control,
+    reset,
+    setValue,
+    watch,
     formState: { errors },
-  } = useForm<Inputs>();
+  } = useForm<Inputs>({
+    defaultValues: {
+      id: animalSeleccionada2.animal_id,
+      name: animalSeleccionada2.name,
+      birthdate: animalSeleccionada2.birthdate,
+      clase_id: animalSeleccionada2.clase_id,
+      owner_id: animalSeleccionada2.owner_id,
+      mother_id: animalSeleccionada2.mother_id,
+      mother: animalSeleccionada2.mother,
+      hierro: animalSeleccionada2.hierro,
+      tipopart: animalSeleccionada2.tipopart,
+      live: Boolean(animalSeleccionada2.live),
+      info: animalSeleccionada2.info,
+    },
+  });
+
+  useEffect(() => {
+    setIsLive(Boolean(animalSeleccionada2.live));
+    reset({
+      id: animalSeleccionada2.animal_id,
+      name: animalSeleccionada2.name,
+      birthdate: animalSeleccionada2.birthdate,
+      clase_id: animalSeleccionada2.clase_id,
+      owner_id: animalSeleccionada2.owner_id,
+      mother_id: animalSeleccionada2.mother_id,
+      mother: animalSeleccionada2.mother,
+      hierro: animalSeleccionada2.hierro,
+      tipopart: animalSeleccionada2.tipopart,
+      live: Boolean(animalSeleccionada2.live),
+      info: animalSeleccionada2.info,
+    });
+  }, [animalSeleccionada2, reset]);
+
+  const birthdateValue = watch("birthdate") ?? animalSeleccionada2.birthdate;
 
   const handleOnChange1 = () => {
-    setIsLive(!isLive);
-    handleOnChangeE("live", !isLive);
+    const nextLive = !isLive;
+    setIsLive(nextLive);
+    setValue("live", nextLive, { shouldDirty: true });
+    handleOnChangeE("live", nextLive);
   };
 
   const darkSelectStyles = {
@@ -79,18 +136,13 @@ const AnimalEdit = (props: any): React.JSX.Element => {
     }),
   };
 
-  // ... dentro de AnimalEdit:
   return (
     <form
       name="edit"
       onSubmit={onSubmitE}
       className="w-full space-y-4 text-zinc-100"
     >
-      <input
-        type="hidden"
-        defaultValue={animalSeleccionada2.animal_id}
-        {...registerEditField("id")}
-      />
+      <input type="hidden" {...registerEditField("id")} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         {/* Nombre */}
@@ -105,9 +157,11 @@ const AnimalEdit = (props: any): React.JSX.Element => {
             id="edit-name"
             type="text"
             placeholder="Nombre del animal"
-            defaultValue={animalSeleccionada2.name}
             {...registerEditField("name", { required: "Required" })}
-            onChange={(e) => handleOnChangeE("name", e.target.value)}
+            onChange={(e) => {
+              registerEditField("name").onChange(e);
+              handleOnChangeE("name", e.target.value);
+            }}
             className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
           />
           {errors.name && (
@@ -117,7 +171,7 @@ const AnimalEdit = (props: any): React.JSX.Element => {
           )}
         </div>
 
-        {/* Nacimiento */}
+        {/* Nacimiento (Calendario) */}
         <div>
           <label
             htmlFor="edit-birthdate"
@@ -126,13 +180,25 @@ const AnimalEdit = (props: any): React.JSX.Element => {
             Nacimiento
           </label>
           <input
-            id="edit-birthdate"
-            type="text"
-            placeholder="YYYY/MM/DD HH:mm"
-            defaultValue={animalSeleccionada2.birthdate}
+            type="hidden"
             {...registerEditField("birthdate", { required: "Required" })}
-            onChange={(e) => handleOnChangeE("birthdate", e.target.value)}
-            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none tabular-nums"
+          />
+          <input
+            id="edit-birthdate"
+            type="date"
+            value={toDateInputValue(birthdateValue)}
+            onChange={(e) => {
+              const nextStored = toStoredBirthdate(
+                e.target.value,
+                birthdateValue || animalSeleccionada2.birthdate
+              );
+              setValue("birthdate", nextStored, {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+              handleOnChangeE("birthdate", nextStored);
+            }}
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:border-zinc-500 focus:outline-none tabular-nums [color-scheme:dark]"
           />
           {errors.birthdate && (
             <span className="mt-1 block text-xs text-rose-400">
@@ -235,13 +301,13 @@ const AnimalEdit = (props: any): React.JSX.Element => {
           )}
         </div>
 
-        {/* Madre (ID) */}
+        {/* Madre */}
         <div>
           <label
             htmlFor="edit-mother_id"
             className="block text-xs font-medium text-zinc-400 mb-1"
           >
-            Madre (ID: {animalSeleccionada2.mother_id})
+            Madre
           </label>
           <Controller
             name="mother_id"
@@ -294,9 +360,11 @@ const AnimalEdit = (props: any): React.JSX.Element => {
             id="edit-mother"
             type="text"
             placeholder="Nombre de la madre"
-            defaultValue={animalSeleccionada2.mother}
             {...registerEditField("mother", { required: "Required" })}
-            onChange={(e) => handleOnChangeE("mother", e.target.value)}
+            onChange={(e) => {
+              registerEditField("mother").onChange(e);
+              handleOnChangeE("mother", e.target.value);
+            }}
             className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
           />
           {errors.mother && (
@@ -318,9 +386,11 @@ const AnimalEdit = (props: any): React.JSX.Element => {
             id="edit-hierro"
             type="text"
             placeholder="Ej. Si / Marca"
-            defaultValue={animalSeleccionada2.hierro}
             {...registerEditField("hierro", { required: "Required" })}
-            onChange={(e) => handleOnChangeE("hierro", e.target.value)}
+            onChange={(e) => {
+              registerEditField("hierro").onChange(e);
+              handleOnChangeE("hierro", e.target.value);
+            }}
             className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
           />
           {errors.hierro && (
@@ -342,9 +412,11 @@ const AnimalEdit = (props: any): React.JSX.Element => {
             id="edit-tipopart"
             type="text"
             placeholder="Ej. Normal"
-            defaultValue={animalSeleccionada2.tipopart}
             {...registerEditField("tipopart", { required: "Required" })}
-            onChange={(e) => handleOnChangeE("tipopart", e.target.value)}
+            onChange={(e) => {
+              registerEditField("tipopart").onChange(e);
+              handleOnChangeE("tipopart", e.target.value);
+            }}
             className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
           />
           {errors.tipopart && (
@@ -363,9 +435,9 @@ const AnimalEdit = (props: any): React.JSX.Element => {
         <input
           type="checkbox"
           id="live"
-          checked={Boolean(isLive)}
+          checked={isLive}
           {...registerEditField("live")}
-          onChange={() => handleOnChange1()}
+          onChange={handleOnChange1}
           className="h-4 w-4 rounded border-zinc-700 bg-zinc-950 accent-zinc-100 cursor-pointer"
         />
         <span>Animal vivo</span>
@@ -383,9 +455,11 @@ const AnimalEdit = (props: any): React.JSX.Element => {
           id="edit-info"
           rows={3}
           placeholder="Hierro, color, cachos, observaciones..."
-          defaultValue={animalSeleccionada2.info}
           {...registerEditField("info", { required: "Required" })}
-          onChange={(e) => handleOnChangeE("info", e.target.value)}
+          onChange={(e) => {
+            registerEditField("info").onChange(e);
+            handleOnChangeE("info", e.target.value);
+          }}
           className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none resize-y"
         />
         {errors.info && (

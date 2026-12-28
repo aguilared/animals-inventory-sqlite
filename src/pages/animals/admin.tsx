@@ -133,6 +133,25 @@ const darkSelectStyles = {
   }),
 };
 
+const DEFAULT_TIME = "12:00";
+
+function toDateInputValue(value?: string | null): string {
+  if (!value) return "";
+  const datePart = value.trim().split(/[T\s]/)[0];
+  return datePart.replaceAll("/", "-");
+}
+
+function toStoredBirthdate(
+  dateInputValue: string,
+  existingValue?: string | null
+): string {
+  if (!dateInputValue) return "";
+  const normalizedDate = dateInputValue.replaceAll("/", "-");
+  const existingTime = existingValue?.match(/(\d{2}:\d{2})/)?.[1];
+  const timeToUse = existingTime || DEFAULT_TIME;
+  return `${normalizedDate.replaceAll("-", "/")} ${timeToUse}`;
+}
+
 const Animals = (): React.JSX.Element => {
   const router = useRouter();
 
@@ -221,6 +240,8 @@ const Animals = (): React.JSX.Element => {
     control,
     register,
     handleSubmit,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<Inputs>();
 
@@ -676,7 +697,7 @@ const Animals = (): React.JSX.Element => {
                 )}
               </div>
 
-              {/* Nacimiento */}
+              {/* Nacimiento (Calendario) */}
               <div>
                 <label
                   htmlFor="birthdate"
@@ -685,17 +706,33 @@ const Animals = (): React.JSX.Element => {
                   Nacimiento
                 </label>
                 <input
-                  id="birthdate"
-                  type="text"
-                  placeholder="YYYY/MM/DD HH:mm"
-                  defaultValue={animalAdd.birthdate}
+                  type="hidden"
                   {...register("birthdate", {
                     required: "Required",
                     minLength: 3,
                     maxLength: 41,
                   })}
-                  onChange={(e) => handleOnChange("birthdate", e.target.value)}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none tabular-nums"
+                />
+                <input
+                  id="birthdate"
+                  type="date"
+                  value={toDateInputValue(
+                    watch("birthdate") ?? animalAdd.birthdate
+                  )}
+                  onChange={(e) => {
+                    const currentBirthdate =
+                      watch("birthdate") ?? animalAdd.birthdate;
+                    const nextStored = toStoredBirthdate(
+                      e.target.value,
+                      currentBirthdate
+                    );
+                    setValue("birthdate", nextStored, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    });
+                    handleOnChange("birthdate", nextStored);
+                  }}
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:border-zinc-500 focus:outline-none tabular-nums [color-scheme:dark]"
                 />
                 {errors.birthdate && (
                   <span className="mt-1 block text-xs text-rose-400">
