@@ -84,7 +84,7 @@ const BitaEventsList = () => {
       getBitacoraEvents(
         pageParam as number,
         debouncedSearch,
-        tipoSeleccionado === "Todos" ? "" : tipoSeleccionado,
+        tipoSeleccionado === "Todos" ? "" : tipoSeleccionado
       ),
     initialPageParam: 0,
     getNextPageParam: (lastPage) => lastPage?.next,
@@ -224,7 +224,7 @@ const BitaEventsList = () => {
                           href={`/static/images/${event.id}.jpg`}
                           target="_blank"
                           rel="noreferrer"
-                          className="relative h-96 w-full overflow-hidden"
+                          className="relative h-40 w-full overflow-hidden"
                         >
                           <Image
                             src={`/static/images/${event.id}.jpg`}
@@ -241,13 +241,15 @@ const BitaEventsList = () => {
                         <Typography variant="body1">
                           <a
                             className="flex items-center gap-2 no-underline hover:underline text-blue-600"
-                            href={`bita_event/4?id=${encodeURIComponent(event.id)}`}
+                            href={`bita_event/4?id=${encodeURIComponent(
+                              event.id
+                            )}`}
                             target={"_blank"}
                             rel="noreferrer"
                           >
                             IDevent: {event.id} •{" "}
                             {dayjs(event.bitacora.bitacora_date).format(
-                              "DD/MM/YYYY",
+                              "DD/MM/YYYY"
                             )}
                           </a>
                         </Typography>
